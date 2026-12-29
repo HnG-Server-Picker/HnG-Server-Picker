@@ -14,6 +14,8 @@ import sys
 import threading
 import urllib.request
 import webbrowser
+import socket
+import time
 
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -31,13 +33,13 @@ except ImportError:
     TRAY_AVAILABLE = False
 
 APP_NAME = "ServerSelector"
-VERSION = "1.5"
+VERSION = "1.6"
 GITHUB_API_LATEST = "https://api.github.com/repos/HnG-Server-Picker/HnG-Server-Picker/releases/latest"
 GITHUB_RELEASES_URL = "https://github.com/HnG-Server-Picker/HnG-Server-Picker/releases"
 RULE_PREFIX = "ServerPicker_"
 BLOCK_PORT = 25000
 CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".server_selector.json")
-CONFIG_VERSION = 9 
+CONFIG_VERSION = 15 
 SETTINGS_PATH = os.path.join(os.path.expanduser("~"), ".server_selector_settings.json")
 FLAG_CACHE_DIR = os.path.join(os.path.expanduser("~"), ".server_selector_flags")
 
@@ -60,8 +62,7 @@ STRINGS = {
     "en": {
         "app_title": "Heroes & Generals - Server Picker",
         "header_text": (
-            "A latency of \"N/A\" just means that server can't be pinged directly - "
-            "the server itself is fine."
+            "Merry Christmas!"
         ),
         "btn_refresh": "Refresh Ping",
         "col_server": "Server",
@@ -593,24 +594,21 @@ DEFAULT_SERVERS = {
     "France: Roubaix 3":      {"ip": "51.91.214.138",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#0055A4", "#FFFFFF", "#EF4135"], "flag_orientation": "vertical"},
     "France: Roubaix 4":      {"ip": "164.132.206.197","region": "EU", "flag_type": "stripes", "flag_colors": ["#0055A4", "#FFFFFF", "#EF4135"], "flag_orientation": "vertical"},
     "France: Roubaix 5":      {"ip": "164.132.200.214","region": "EU", "flag_type": "stripes", "flag_colors": ["#0055A4", "#FFFFFF", "#EF4135"], "flag_orientation": "vertical"},
-    "Poland: Warsaw 1":       {"ip": "51.83.236.30",   "region": "EU", "flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
-    "Poland: Warsaw 2":       {"ip": "54.37.129.170",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
-    "Poland: Warsaw 3":       {"ip": "54.37.129.163",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
-    "Germany: Dietkirchen 1": {"ip": "51.89.21.239",   "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "Germany: Dietkirchen 2": {"ip": "135.125.188.83", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "Germany: Dietkirchen 3": {"ip": "135.125.188.85", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "Germany: Dietkirchen 4": {"ip": "135.125.188.42", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "Germany: Dietkirchen 5": {"ip": "135.125.188.4",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "England: London 1":      {"ip": "54.37.245.86",   "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
-    "England: London 2":      {"ip": "54.37.245.98",   "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
-    "England: London 3":      {"ip": "145.239.204.99", "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
-    "England: London 4":      {"ip": "145.239.204.144","region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "Poland: Warsaw 1":       {"ip": "54.37.129.170",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
+    "Poland: Warsaw 2":       {"ip": "54.37.129.163",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
+    "Germany: Dietkirchen 1": {"ip": "135.125.188.83", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
+    "Germany: Dietkirchen 2": {"ip": "135.125.188.85", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
+    "Germany: Dietkirchen 3": {"ip": "135.125.188.42", "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
+    "Germany: Dietkirchen 4": {"ip": "135.125.188.4",  "region": "EU", "flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
+    "United Kingdom: London 1":      {"ip": "54.37.245.86",   "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "United Kingdom: London 2":      {"ip": "54.37.245.98",   "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "United Kingdom: London 3":      {"ip": "145.239.204.99", "region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "United Kingdom: London 4":      {"ip": "145.239.204.144","region": "EU", "flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "Moldova: Chisinau":      {"ip": "178.175.142.96", "region": "EU", "flag_type": "stripes", "flag_colors": ["#0046AE", "#FFD200", "#CC092F"], "flag_orientation": "vertical"},
     "Canada: Beauharnois":    {"ip": "144.217.77.9",   "region": "Canada", "flag_type": "stripes", "flag_colors": ["#FF0000", "#FFFFFF", "#FF0000"], "flag_orientation": "vertical"},
     "USA: Dallas":            {"ip": "23.29.125.122",  "region": "USA", "flag_type": "us", "flag_colors": [], "flag_orientation": "solid"},
-    "USA: Atlanta":           {"ip": "162.213.248.83", "region": "USA", "flag_type": "us", "flag_colors": [], "flag_orientation": "solid"},
     "Brazil: Horizonte":      {"ip": "24.152.39.156",  "region": "South America", "flag_type": "br", "flag_colors": [], "flag_orientation": "solid"},
-    "Australia: Sydney 1":    {"ip": "139.99.149.14",  "region": "APAC", "flag_type": "au", "flag_colors": [], "flag_orientation": "solid"},
-    "Australia: Sydney 2":    {"ip": "139.99.145.9",   "region": "APAC", "flag_type": "au", "flag_colors": [], "flag_orientation": "solid"},
+    "Australia: Sydney":    {"ip": "139.99.145.9",   "region": "APAC", "flag_type": "au", "flag_colors": [], "flag_orientation": "solid"},
     "Singapore":              {"ip": "139.99.120.230", "region": "APAC", "flag_type": "stripes", "flag_colors": ["#EF3340", "#FFFFFF"], "flag_orientation": "horizontal"},
     "Hong Kong":              {"ip": "135.136.10.86",  "region": "APAC", "flag_type": "hk", "flag_colors": [], "flag_orientation": "solid"},
     "Philippines: Makati":    {"ip": "151.242.136.30", "region": "APAC", "flag_type": "ph", "flag_colors": [], "flag_orientation": "solid"},
@@ -620,7 +618,7 @@ FLAG_PRESETS = {
     "France":          {"flag_type": "stripes", "flag_colors": ["#0055A4", "#FFFFFF", "#EF4135"], "flag_orientation": "vertical"},
     "Poland":          {"flag_type": "stripes", "flag_colors": ["#FFFFFF", "#DC143C"], "flag_orientation": "horizontal"},
     "Germany":         {"flag_type": "stripes", "flag_colors": ["#000000", "#DD0000", "#FFCE00"], "flag_orientation": "horizontal"},
-    "England":         {"flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
+    "United Kingdom":        {"flag_type": "england", "flag_colors": [], "flag_orientation": "solid"},
     "Canada":          {"flag_type": "stripes", "flag_colors": ["#FF0000", "#FFFFFF", "#FF0000"], "flag_orientation": "vertical"},
     "USA":             {"flag_type": "us", "flag_colors": [], "flag_orientation": "solid"},
     "Australia":       {"flag_type": "au", "flag_colors": [], "flag_orientation": "solid"},
@@ -628,6 +626,7 @@ FLAG_PRESETS = {
     "Hong Kong":       {"flag_type": "hk", "flag_colors": [], "flag_orientation": "solid"},
     "Brazil":          {"flag_type": "br", "flag_colors": [], "flag_orientation": "solid"},
     "Philippines":     {"flag_type": "ph", "flag_colors": [], "flag_orientation": "solid"},
+    "Moldova":         {"flag_type": "stripes", "flag_colors": ["#0046AE", "#FFD200", "#CC092F"], "flag_orientation": "vertical"},
     "Other / Unknown": {"flag_type": "stripes", "flag_colors": ["#9AA0A6"], "flag_orientation": "solid"},
 }
 
@@ -635,7 +634,7 @@ _FLAG_COUNTRY_CODES = {
     "France":          "fr",
     "Poland":          "pl",
     "Germany":         "de",
-    "England":         "gb-eng",
+    "United Kingdom":  "gb",
     "Canada":          "ca",
     "USA":             "us",
     "Australia":       "au",
@@ -643,6 +642,7 @@ _FLAG_COUNTRY_CODES = {
     "Hong Kong":       "hk",
     "Brazil":          "br",
     "Philippines":     "ph",
+    "Moldova":         "md",
 }
 
 
@@ -798,6 +798,59 @@ def is_valid_ipv4(ip: str) -> bool:
     return all(0 <= int(part) <= 255 for part in match.groups())
 
 
+# Servers that never answer ping: time the last router on the way instead
+ROUTE_PING_IPS = {"139.99.120.230", "151.242.136.30"}
+
+
+class _IpOptions(ctypes.Structure):
+    _fields_ = [("Ttl", ctypes.c_ubyte), ("Tos", ctypes.c_ubyte),
+                ("Flags", ctypes.c_ubyte), ("OptionsSize", ctypes.c_ubyte),
+                ("OptionsData", ctypes.c_void_p)]
+
+
+def _probe_hop(ip: str, ttl: int, timeout_ms: int):
+    api = ctypes.WinDLL("iphlpapi")
+    api.IcmpCreateFile.restype = ctypes.c_void_p
+    api.IcmpCloseHandle.argtypes = [ctypes.c_void_p]
+    api.IcmpSendEcho.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_uint16,
+        ctypes.POINTER(_IpOptions), ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
+    ]
+    handle = api.IcmpCreateFile()
+    try:
+        address = int.from_bytes(socket.inet_aton(ip), "little")
+        options = _IpOptions(Ttl=ttl)
+        reply = ctypes.create_string_buffer(1024)
+        start = time.perf_counter()
+        count = api.IcmpSendEcho(handle, address, b"ping", 4, ctypes.byref(options),
+                                 reply, len(reply), timeout_ms)
+        elapsed = int(round((time.perf_counter() - start) * 1000))
+        status = int.from_bytes(reply.raw[4:8], "little")
+        # 0 = reached the server, 11013 = a router replied "TTL expired"
+        return elapsed if count and status in (0, 11013) else None
+    finally:
+        api.IcmpCloseHandle(handle)
+
+
+_route_lock = threading.Lock()
+
+
+def route_ping(ip: str, max_hops: int = 20, timeout_ms: int = 1000):
+    best_hop, best_ms = 0, None
+    with _route_lock:  # only trace one server at a time
+        for _attempt in range(1):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max_hops) as pool:
+                futures = {}
+                for ttl in range(1, max_hops + 1):
+                    futures[ttl] = pool.submit(_probe_hop, ip, ttl, timeout_ms)
+                    time.sleep(0.2)  # don't send them all in one burst
+            for ttl, future in futures.items():
+                ms = future.result()
+                if ms is not None and ttl >= best_hop:
+                    best_hop, best_ms = ttl, ms
+    return best_ms
+
+
 def ping_host(ip: str, timeout_ms: int = 1000):
     try:
         result = subprocess.run(
@@ -807,10 +860,12 @@ def ping_host(ip: str, timeout_ms: int = 1000):
         )
         match = _TIME_RE.search(result.stdout)
         if match:
-            return int(round(float(match.group(1))))
-        return None
+            return int(match.group(1))
+        if ip in ROUTE_PING_IPS:
+            return route_ping(ip, timeout_ms=timeout_ms)
     except Exception:
-        return None
+        pass
+    return None
 
 
 def ping_color(ms):
@@ -845,7 +900,7 @@ def _country_code_for_server(name: str, info: dict) -> str:
             return code
     ft = info.get("flag_type", "")
     return {
-        "us": "us", "au": "au", "hk": "hk", "england": "gb-eng", "br": "br", "ph": "ph",
+        "us": "us", "au": "au", "hk": "hk", "england": "gb", "br": "br", "ph": "ph",
     }.get(ft, "")
 
 
@@ -949,8 +1004,7 @@ class SettingsDialog(tk.Toplevel):
 
         tk.Button(body, text=app.tr("btn_ok"), command=self.destroy).pack(anchor="e", pady=(16, 0))
 
-        self.protocol("WM_DELETE_WINDOW", self._on_close)
-        self._install_shutdown_handler()
+
 
         self.update_idletasks()
         w, h = self.winfo_width(), self.winfo_height()
@@ -1071,7 +1125,8 @@ class ServerSelectorApp(tk.Tk):
         self._render_rows()
         self._update_header_labels()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
-
+        self._install_shutdown_handler()
+        
         # Arrow-key navigation between server rows
         self.bind_all("<Up>", self._on_arrow_up)
         self.bind_all("<Down>", self._on_arrow_down)
@@ -1099,11 +1154,8 @@ class ServerSelectorApp(tk.Tk):
         return text
 
     def _build_ui(self):
-        header = tk.Label(
-            self, bg=COLOR_WHITE, fg=COLOR_BLACK, justify="left", anchor="w",
-            text=self.tr("header_text", port=BLOCK_PORT),
-        )
-        header.pack(fill="x", padx=12, pady=(12, 6))
+        header = tk.Frame(self, bg=COLOR_WHITE, height=1)
+        header.pack(fill="x", padx=12, pady=(10, 0))
         self.header_label = header
 
         toolbar = tk.Frame(self, bg="#ffffff")
@@ -1267,7 +1319,6 @@ class ServerSelectorApp(tk.Tk):
 
     def _apply_language(self):
         self.title(self.tr("app_title"))
-        self.header_label.config(text=self.tr("header_text", port=BLOCK_PORT))
         self.btn_refresh.config(text=self.tr("btn_refresh"))
         self.lang_label_widget.config(text=self.tr("lang_label"))
         self.btn_block_all.config(text=self.tr("btn_block_all"))
