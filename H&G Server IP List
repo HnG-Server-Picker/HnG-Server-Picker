@@ -1,4 +1,4 @@
-Last updated: 27th of October 2026
+Last updated: 29th of December 2026
 
 EU
 37.187.226.17   - France: Roubaix
@@ -6,29 +6,28 @@ EU
 51.91.214.138   - France: Roubaix
 164.132.206.197 - France: Roubaix
 164.132.200.214 - France: Roubaix
-51.83.236.30    - Poland: Warsaw
 54.37.129.170   - Poland: Warsaw
 54.37.129.163   - Poland: Warsaw
 135.125.188.83  - Germany: Dietkirchen
 135.125.188.85  - Germany: Dietkirchen
 135.125.188.42  - Germany: Dietkirchen
 135.125.188.4   - Germany: Dietkirchen
-54.37.245.86    - England: London
-54.37.245.98    - England: London
-145.239.204.99  - England: London
-145.239.204.144 - England: London
+54.37.245.86    - United Kingdom: London
+54.37.245.98    - United Kingdom: London
+145.239.204.99  - United Kingdom: London
+145.239.204.144 - United Kingdom: London
+178.175.142.96  - Moldova: Chisinau
 
 NA / SA
 144.217.77.9    - Canada: Beauharnois
 23.29.125.122   - USA: Dallas
-162.213.248.83  - USA: Atlanta? 
 24.152.39.156   - Brazil: Horizonte
 
 APAC
-139.99.149.14   - Australia: Sydney
 139.99.145.9    - Australia: Sydney
 139.99.120.230  - Singapore
 135.136.10.86   - Hong Kong
+151.242.136.30  - Philippines: Makati
 
 =====================================
 Dates of when server IP's were added
@@ -61,6 +60,9 @@ IP's added 31/08/26 (Included in v1.4)
 IP's added 13/10/26 (Included in v1.5)
 151.242.136.30  - Philippines: Makati
 
+IP's added 29/12/26 (Included in v1.6)
+178.175.142.96  - Moldova: Chisinau
+
 ======================================
 Dates of when server IP's were REMOVED
 ======================================
@@ -69,4 +71,7 @@ Dates of when server IP's were REMOVED
 51.91.74.237    - Unknown  - France: Roubaix
 51.77.67.200    - Unknown  - Germany: Wehlheiden
 51.89.21.239    - Unknown  - Germany: Dietkirchen
+51.83.236.30    - 29/12/26  - Poland: Warsaw
+162.213.248.83  - 29/12/26  - USA: Atlanta?
+139.99.149.14   - 29/12/26  - Australia: Sydney
 
